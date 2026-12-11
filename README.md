@@ -4,6 +4,8 @@ Bloqueio de **pen drives e discos externos** no Windows, mantendo **teclado, mou
 
 ![USblock](docs/social-preview.png)
 
+📲 **[Baixar o USblock.exe (versão 1.0)](https://github.com/euluas/usblock/releases/latest/download/USblock.exe)** · [Notas da versão](https://github.com/euluas/usblock/releases/latest)
+
 ## O que tem
 
 | | Recurso | Na prática |
@@ -16,14 +18,16 @@ Bloqueio de **pen drives e discos externos** no Windows, mantendo **teclado, mou
 
 ## Como instalar
 
-O repositório traz só o código-fonte. Baixe o projeto (**Code > Download ZIP**), extraia e:
-
-1. Dê dois cliques em **`build_csharp.bat`**. Ele usa o compilador C# do próprio Windows, sem instalar nada.
-2. Dê dois cliques em **`dist_cs\USblock.exe`**.
-3. Autorize como **Administrador** (aviso do UAC).
+1. **[Baixe o `USblock.exe`](https://github.com/euluas/usblock/releases/latest/download/USblock.exe)**.
+2. Clique com o botão direito no arquivo > **Propriedades** > marque **Desbloquear** > **OK**.
+3. Dê dois cliques e autorize como **Administrador** (aviso do UAC).
 4. **Crie a senha** e confirme.
 
 Pronto: o serviço é registrado, o bloqueio já fica ativo e o ícone aparece na bandeja. O programa não é listado em "Aplicativos Instalados".
+
+> O executável não tem assinatura digital, por isso o Windows (SmartScreen) ou o antivírus podem exibir um alerta.
+
+**Prefere compilar?** Baixe o projeto (**Code > Download ZIP**), extraia e dê dois cliques em `build_csharp.bat`. Ele usa o compilador C# do próprio Windows e gera o `dist_cs\USblock.exe`.
 
 > **Atualizando de uma versão anterior:** desinstale primeiro e depois instale a nova. Abrir o `.exe` novo não substitui a cópia instalada.
 
