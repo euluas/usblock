@@ -3,7 +3,7 @@
 Mesma função das versões anteriores — **bloquear pen drives e discos externos**,
 mantendo teclado/mouse/fones USB — mas agora:
 
-- **Leve de verdade:** `dist_cs\USblock.exe` tem **~200 KB** (contra ~31 MB da
+- **Leve de verdade:** `dist_cs\USblock.exe` tem **~250 KB** (contra ~31 MB da
   versão Python).
 - **Sem instalar runtime:** usa o **.NET Framework 4.8**, que **já vem no Windows
   10/11**.
@@ -124,7 +124,7 @@ instalar nada**. Saída: `dist_cs\USblock.exe`.
 | `src\app.manifest` | Manifesto (asInvoker + visual styles) |
 | `logo.ico` / `logo.png` | Ícone |
 | `build_csharp.bat` | Recompila (duplo-clique) |
-| `dist_cs\USblock.exe` | O aplicativo (~200 KB), gerado pelo `build_csharp.bat` |
+| `dist_cs\USblock.exe` | O aplicativo (~250 KB), gerado pelo `build_csharp.bat` |
 | `usblock.py` | Versão alternativa em Python ([guia](docs/versao-python.md)) |
 | `bloqueio_usb.py` | Primeira versão, simples ([guia](docs/versao-simples.md)) |
 

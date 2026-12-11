@@ -22,6 +22,7 @@ if not exist dist_cs mkdir dist_cs
   /win32icon:logo.ico ^
   /win32manifest:src\app.manifest ^
   /resource:logo.ico,USblock.logo.ico ^
+  /resource:logo.png,USblock.logo.png ^
   /reference:System.dll ^
   /reference:System.ServiceProcess.dll ^
   /reference:System.Windows.Forms.dll ^

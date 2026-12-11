@@ -92,8 +92,11 @@ namespace USblockApp
 
         public static void Msg(string text)
         {
-            try { MessageBox.Show(text, P.APP, MessageBoxButtons.OK, MessageBoxIcon.Information); }
-            catch { }
+            try { Ui.Info(text, P.APP); }
+            catch
+            {
+                try { MessageBox.Show(text, P.APP); } catch { }
+            }
         }
 
         // --- hex / senha ---
@@ -544,26 +547,170 @@ namespace USblockApp
         }
     }
 
+    // ===================== IDENTIDADE VISUAL =====================
+    static class Ui
+    {
+        public static readonly Color BLUE = Color.FromArgb(0, 58, 191);    // #003ABF (logo)
+        public static readonly Color BLUE_HOVER = Color.FromArgb(0, 46, 153);
+        public static readonly Color BLUE_SOFT = Color.FromArgb(225, 231, 255);
+        public static readonly Color INK = Color.FromArgb(22, 28, 51);
+
+        public static Image LogoImage()
+        {
+            try
+            {
+                var asm = Assembly.GetExecutingAssembly();
+                using (var s = asm.GetManifestResourceStream("USblock.logo.png"))
+                    if (s != null) using (var tmp = Image.FromStream(s)) return new Bitmap(tmp);
+            }
+            catch { }
+            return null;
+        }
+
+        // janela base: moldura azul de 1px + cabecalho azul com a logo + corpo branco
+        static Form Shell(string title, int cw, int ch)
+        {
+            var f = new Form();
+            f.FormBorderStyle = FormBorderStyle.None;
+            f.StartPosition = FormStartPosition.CenterScreen;
+            f.ClientSize = new Size(cw + 2, ch + 2);
+            f.BackColor = BLUE;                 // aparece como moldura de 1px
+            f.Padding = new Padding(1);
+            f.ShowInTaskbar = false;
+            f.TopMost = true;
+
+            var content = new Panel();
+            content.Dock = DockStyle.Fill;
+            content.BackColor = Color.White;
+            f.Controls.Add(content);
+
+            var header = new Panel();
+            header.Dock = DockStyle.Top;
+            header.Height = 56;
+            header.BackColor = BLUE;
+            var pb = new PictureBox();
+            pb.Image = LogoImage();
+            pb.SizeMode = PictureBoxSizeMode.Zoom;
+            pb.BackColor = BLUE;
+            pb.SetBounds(14, 10, 36, 36);
+            var tl = new Label();
+            tl.Text = title; tl.ForeColor = Color.White; tl.BackColor = BLUE;
+            tl.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+            tl.AutoSize = true; tl.Location = new Point(58, 16);
+            header.Controls.Add(pb);
+            header.Controls.Add(tl);
+            content.Controls.Add(header);
+
+            f.Tag = content;
+            return f;
+        }
+
+        static Button Primary(string text, DialogResult dr)
+        {
+            var b = new Button();
+            b.Text = text; b.DialogResult = dr;
+            b.FlatStyle = FlatStyle.Flat; b.BackColor = BLUE; b.ForeColor = Color.White;
+            b.FlatAppearance.BorderSize = 0;
+            b.FlatAppearance.MouseOverBackColor = BLUE_HOVER;
+            b.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            b.Cursor = Cursors.Hand;
+            return b;
+        }
+
+        static Button Secondary(string text, DialogResult dr)
+        {
+            var b = new Button();
+            b.Text = text; b.DialogResult = dr;
+            b.FlatStyle = FlatStyle.Flat; b.BackColor = Color.White; b.ForeColor = BLUE;
+            b.FlatAppearance.BorderColor = BLUE; b.FlatAppearance.BorderSize = 1;
+            b.FlatAppearance.MouseOverBackColor = BLUE_SOFT;
+            b.Font = new Font("Segoe UI", 9.5F);
+            b.Cursor = Cursors.Hand;
+            return b;
+        }
+
+        public static void Info(string text) { Info(text, P.APP); }
+
+        public static void Info(string text, string title)
+        {
+            int cw = 418;
+            var font = new Font("Segoe UI", 9.75F);
+            int textW = cw - 40;
+            int textH = TextRenderer.MeasureText(text, font,
+                new Size(textW, 2000), TextFormatFlags.WordBreak).Height;
+            int ch = 56 + 18 + textH + 18 + 34 + 16;
+            var f = Shell(title, cw, ch);
+            var content = (Panel)f.Tag;
+
+            var lbl = new Label();
+            lbl.Text = text; lbl.Font = font; lbl.ForeColor = INK; lbl.AutoSize = false;
+            lbl.SetBounds(20, 56 + 18, textW, textH + 4);
+            content.Controls.Add(lbl);
+
+            var ok = Primary("OK", DialogResult.OK);
+            ok.SetBounds(cw - 20 - 96, ch - 16 - 34, 96, 34);
+            content.Controls.Add(ok);
+            f.AcceptButton = ok; f.CancelButton = ok;
+            f.ShowDialog();
+            f.Dispose();
+        }
+
+        public static string AskPassword(string title, string prompt)
+        {
+            int cw = 398;
+            int ch = 56 + 16 + 22 + 6 + 28 + 20 + 34 + 16;
+            var f = Shell(title, cw, ch);
+            var content = (Panel)f.Tag;
+
+            var lbl = new Label();
+            lbl.Text = prompt; lbl.ForeColor = INK; lbl.AutoSize = false;
+            lbl.Font = new Font("Segoe UI", 9.75F);
+            lbl.SetBounds(20, 56 + 16, cw - 40, 22);
+            content.Controls.Add(lbl);
+
+            var tb = new TextBox();
+            tb.UseSystemPasswordChar = true;
+            tb.Font = new Font("Segoe UI", 10.5F);
+            tb.SetBounds(20, 56 + 16 + 22 + 6, cw - 40, 28);
+            content.Controls.Add(tb);
+
+            var ok = Primary("OK", DialogResult.OK);
+            ok.SetBounds(cw - 20 - 90, ch - 16 - 34, 90, 34);
+            var cancel = Secondary("Cancelar", DialogResult.Cancel);
+            cancel.SetBounds(ok.Left - 10 - 100, ch - 16 - 34, 100, 34);
+            content.Controls.Add(ok);
+            content.Controls.Add(cancel);
+
+            f.AcceptButton = ok; f.CancelButton = cancel;
+            f.Shown += delegate { tb.Focus(); };
+            DialogResult r = f.ShowDialog();
+            string val = tb.Text;
+            f.Dispose();
+            return r == DialogResult.OK ? val : null;
+        }
+    }
+
+    // cores do menu da bandeja (realce em azul claro)
+    class BrandColors : ProfessionalColorTable
+    {
+        public override Color MenuItemSelected { get { return Ui.BLUE_SOFT; } }
+        public override Color MenuItemSelectedGradientBegin { get { return Ui.BLUE_SOFT; } }
+        public override Color MenuItemSelectedGradientEnd { get { return Ui.BLUE_SOFT; } }
+        public override Color MenuItemBorder { get { return Ui.BLUE; } }
+        public override Color MenuBorder { get { return Ui.BLUE; } }
+        public override Color ToolStripDropDownBackground { get { return Color.White; } }
+        public override Color ImageMarginGradientBegin { get { return Color.White; } }
+        public override Color ImageMarginGradientMiddle { get { return Color.White; } }
+        public override Color ImageMarginGradientEnd { get { return Color.White; } }
+        public override Color SeparatorDark { get { return Ui.BLUE_SOFT; } }
+    }
+
     // ===================== DIALOGO DE SENHA =====================
     static class PwdDialog
     {
         public static string Ask(string title, string prompt)
         {
-            var f = new Form();
-            f.Text = title; f.Width = 360; f.Height = 160;
-            f.FormBorderStyle = FormBorderStyle.FixedDialog;
-            f.StartPosition = FormStartPosition.CenterScreen;
-            f.MinimizeBox = false; f.MaximizeBox = false; f.TopMost = true;
-            var lbl = new Label(); lbl.Text = prompt; lbl.SetBounds(12, 12, 330, 20);
-            var tb = new TextBox(); tb.UseSystemPasswordChar = true; tb.SetBounds(12, 38, 330, 24);
-            var ok = new Button(); ok.Text = "OK"; ok.DialogResult = DialogResult.OK; ok.SetBounds(180, 78, 75, 28);
-            var cancel = new Button(); cancel.Text = "Cancelar"; cancel.DialogResult = DialogResult.Cancel; cancel.SetBounds(265, 78, 80, 28);
-            f.Controls.Add(lbl); f.Controls.Add(tb); f.Controls.Add(ok); f.Controls.Add(cancel);
-            f.AcceptButton = ok; f.CancelButton = cancel;
-            DialogResult r = f.ShowDialog();
-            string val = tb.Text;
-            f.Dispose();
-            return r == DialogResult.OK ? val : null;
+            return Ui.AskPassword(title, prompt);
         }
 
         // pede senha + confirmacao; repete se nao conferir; null = cancelou
@@ -597,8 +744,12 @@ namespace USblockApp
             ni.Text = P.APP;
 
             var menu = new ContextMenuStrip();
+            menu.Renderer = new ToolStripProfessionalRenderer(new BrandColors());
+            menu.Font = new Font("Segoe UI", 9.5F);
+            menu.ForeColor = Ui.INK;
             miStatus = new ToolStripMenuItem("Status: ...");
             miStatus.Enabled = false;
+            miStatus.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
             menu.Items.Add(miStatus);
             menu.Items.Add(new ToolStripSeparator());
             Add(menu, "Ativar protecao", OnAtivar);
